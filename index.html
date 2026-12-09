@@ -16,21 +16,31 @@
 
   /* ── Hospitals ──────────────────────────────────────────────── */
   var HOSP = [
-    { ALFA:'HNA/CME', nome:'Hospital Norte Alpha',   REGIONAL:'NORTE'  },
-    { ALFA:'HNB/CME', nome:'Hospital Norte Beta',    REGIONAL:'NORTE'  },
-    { ALFA:'HNC/CME', nome:'Hospital Norte Gamma',   REGIONAL:'NORTE'  },
-    { ALFA:'HND/CME', nome:'Hospital Norte Delta',   REGIONAL:'NORTE'  },
-    { ALFA:'HSA/CME', nome:'Hospital Sul Alpha',     REGIONAL:'SUL'    },
-    { ALFA:'HSB/CME', nome:'Hospital Sul Beta',      REGIONAL:'SUL'    },
-    { ALFA:'HSC/CME', nome:'Hospital Sul Gamma',     REGIONAL:'SUL'    },
-    { ALFA:'HSD/CME', nome:'Hospital Sul Delta',     REGIONAL:'SUL'    },
-    { ALFA:'HLA/CME', nome:'Hospital Leste Alpha',   REGIONAL:'LESTE'  },
-    { ALFA:'HLB/CME', nome:'Hospital Leste Beta',    REGIONAL:'LESTE'  },
-    { ALFA:'HLC/CME', nome:'Hospital Leste Gamma',   REGIONAL:'LESTE'  },
-    { ALFA:'HOA/CME', nome:'Hospital Oeste Alpha',   REGIONAL:'OESTE'  },
-    { ALFA:'HOB/CME', nome:'Hospital Oeste Beta',    REGIONAL:'OESTE'  },
-    { ALFA:'HOC/CME', nome:'Hospital Oeste Gamma',   REGIONAL:'OESTE'  },
-    { ALFA:'HOD/CME', nome:'Hospital Oeste Delta',   REGIONAL:'OESTE'  },
+    { ALFA:'HNA/CME', nome:'Hospital Norte Alpha',      REGIONAL:'NORTE'    },
+    { ALFA:'HNB/CME', nome:'Hospital Norte Beta',       REGIONAL:'NORTE'    },
+    { ALFA:'HNC/CME', nome:'Hospital Norte Gamma',      REGIONAL:'NORTE'    },
+    { ALFA:'HND/CME', nome:'Hospital Norte Delta',      REGIONAL:'NORTE'    },
+    { ALFA:'HNE/CME', nome:'Hospital Norte Epsilon',    REGIONAL:'NORTE'    },
+    { ALFA:'HSA/CME', nome:'Hospital Sul Alpha',        REGIONAL:'SUL'      },
+    { ALFA:'HSB/CME', nome:'Hospital Sul Beta',         REGIONAL:'SUL'      },
+    { ALFA:'HSC/CME', nome:'Hospital Sul Gamma',        REGIONAL:'SUL'      },
+    { ALFA:'HSD/CME', nome:'Hospital Sul Delta',        REGIONAL:'SUL'      },
+    { ALFA:'HSE/CME', nome:'Hospital Sul Epsilon',      REGIONAL:'SUL'      },
+    { ALFA:'HLA/CME', nome:'Hospital Leste Alpha',      REGIONAL:'LESTE'    },
+    { ALFA:'HLB/CME', nome:'Hospital Leste Beta',       REGIONAL:'LESTE'    },
+    { ALFA:'HLC/CME', nome:'Hospital Leste Gamma',      REGIONAL:'LESTE'    },
+    { ALFA:'HLD/CME', nome:'Hospital Leste Delta',      REGIONAL:'LESTE'    },
+    { ALFA:'HOA/CME', nome:'Hospital Oeste Alpha',      REGIONAL:'OESTE'    },
+    { ALFA:'HOB/CME', nome:'Hospital Oeste Beta',       REGIONAL:'OESTE'    },
+    { ALFA:'HOC/CME', nome:'Hospital Oeste Gamma',      REGIONAL:'OESTE'    },
+    { ALFA:'HOD/CME', nome:'Hospital Oeste Delta',      REGIONAL:'OESTE'    },
+    { ALFA:'HCA/CME', nome:'Hospital Centro Alpha',     REGIONAL:'CENTRO'   },
+    { ALFA:'HCB/CME', nome:'Hospital Centro Beta',      REGIONAL:'CENTRO'   },
+    { ALFA:'HCC/CME', nome:'Hospital Centro Gamma',     REGIONAL:'CENTRO'   },
+    { ALFA:'HCD/CME', nome:'Hospital Centro Delta',     REGIONAL:'CENTRO'   },
+    { ALFA:'HRA/CME', nome:'Hospital Nordeste Alpha',   REGIONAL:'NORDESTE' },
+    { ALFA:'HRB/CME', nome:'Hospital Nordeste Beta',    REGIONAL:'NORDESTE' },
+    { ALFA:'HRC/CME', nome:'Hospital Nordeste Gamma',   REGIONAL:'NORDESTE' },
   ];
 
   /* ── Seeded RNG ─────────────────────────────────────────────── */
@@ -3573,26 +3583,22 @@ function opMkBarPct(containerId, items, color, onClickFn) {
   if(!window._opBarCb) window._opBarCb={};
   if(onClickFn) window._opBarCb[containerId]=onClickFn;
   const maxV=Math.max(1,...items.map(x=>Math.abs(x.varPct||0)));
-  // Altura máx 560px com scroll — itens empilhados naturalmente (não comprimidos)
-  wrap.style.maxHeight='560px';
-  wrap.style.height='auto';
-  wrap.style.overflowY='auto';
-  wrap.style.overflowX='hidden';
+  wrap.style.height=(items.length*62+16)+'px';
+  wrap.style.overflow='hidden';
   const rows=items.map((item,i)=>{
     const label=(item.nome||item.ALFA||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
     const pctVal=Math.abs((item.varPct||0)*100).toFixed(1);
     const pctBar=(Math.abs(item.varPct||0)/maxV*100).toFixed(1);
     const clk=onClickFn?`onclick="window._opBarCb['${containerId}'](${i})" style="cursor:pointer"`:'';
-    return `<div style="display:grid;grid-template-columns:150px 1fr 62px;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;min-height:52px" ${clk} data-i="${i}">
-      <div style="font-size:.73rem;color:#7a9bbf;white-space:normal;word-break:break-word;line-height:1.3" title="${label}">${label}</div>
-      <div style="height:22px;background:rgba(255,255,255,0.06);border-radius:20px;overflow:hidden">
+    return `<div style="display:grid;grid-template-columns:minmax(0,140px) 1fr 56px;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;${onClickFn?'cursor:pointer':''}" ${clk} data-i="${i}">
+      <div style="font-size:.71rem;color:#7a9bbf;white-space:normal;word-break:break-word;line-height:1.3" title="${label}">${label}</div>
+      <div style="height:14px;background:rgba(255,255,255,0.06);border-radius:20px;overflow:hidden;min-width:0">
         <div style="height:100%;width:${pctBar}%;background:linear-gradient(90deg,${color}dd,${color}44);border-radius:20px"></div>
       </div>
-      <div style="font-size:.8rem;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid ${color}88;background:${color}22;color:${color};text-align:center;white-space:nowrap">${pctVal}%</div>
+      <div style="font-size:.75rem;font-weight:700;padding:2px 6px;border-radius:6px;border:1px solid ${color}88;background:${color}22;color:${color};text-align:center;white-space:nowrap">${pctVal}%</div>
     </div>`;
   }).join('');
-  // Empilhamento natural: sem height:100% no container interno, itens nunca são comprimidos
-  wrap.innerHTML=`<div style="display:flex;flex-direction:column;padding:4px 0">${rows}</div>`;
+  wrap.innerHTML=`<div style="display:flex;flex-direction:column;justify-content:space-evenly;height:100%;padding:4px 0">${rows}</div>`;
 }
 
 // ── 9. Modal de unidade ─────────────────────────────────────────────
