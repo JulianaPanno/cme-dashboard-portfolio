@@ -117,22 +117,49 @@
       'Aumento de captação de pacientes via regulação estadual',
       'Cancelamento por indisponibilidade temporária de anestesistas',
       'Incremento em cirurgias ortopédicas por campanha regional',
+      'Abertura de novo bloco cirúrgico ampliou capacidade operacional',
+      'Recesso administrativo reduziu agendamentos eletivos no período',
+      'Parceria com operadora de saúde elevou volume de procedimentos',
+      'Reforma estrutural do CC limitou salas disponíveis temporariamente',
+      'Alta demanda por cirurgias oncológicas via regulação municipal',
+      'Reativação de salas suspensas aumentou capacidade em 20%',
+      'Ausência de corpo clínico especializado impactou agenda cirúrgica',
+      'Implantação de novo protocolo pré-operatório reduziu cancelamentos',
+      'Transferência de pacientes de outra unidade elevou demanda',
     ],
     itens: [
-      'Ampliação do bloco cirúrgico elevou volume de materiais',
-      'Novos contratos com hospitais parceiros aumentaram demanda',
+      'Ampliação do bloco cirúrgico elevou volume de materiais processados',
+      'Novos contratos com hospitais parceiros aumentaram demanda de CME',
       'Otimização de processos melhorou eficiência de esterilização',
-      'Redução por parada técnica de equipamento de limpeza',
+      'Redução por parada técnica de equipamento de limpeza ultrassônica',
       'Aumento de implantes sensíveis exigiu mais ciclos específicos',
-      'Ajuste de estoque reduziu volume temporariamente',
+      'Ajuste de estoque reduziu volume de entrada temporariamente',
+      'Recebimento de lote extra de instrumental antecipou processamento',
+      'Revisão do fluxo de devolução reduziu reprocessamentos desnecessários',
+      'Campanha de coleta de materiais em atraso elevou volume pontualmente',
+      'Manutenção do termodesinfectador gerou acúmulo de pendências',
+      'Integração com nova unidade satélite aumentou carga de materiais',
+      'Reformulação do mapa cirúrgico alterou perfil de materiais processados',
+      'Descarte de materiais vencidos reduziu volume no inventário do mês',
+      'Treinamento de equipe noturna melhorou aproveitamento do turno',
+      'Alta demanda por caixas ortopédicas elevou tempo médio de ciclo',
     ],
     peroxido: [
-      'Ampliação de implantes sensíveis ao calor exigiu mais ciclos',
-      'Substituição parcial por vapor reduziu ciclos de peróxido',
-      'Novos equipamentos aumentaram capacidade de processamento',
-      'Manutenção preventiva do plasma reduziu ciclos no mês',
-      'Incremento em artroscopia elevou demanda de esterilização',
-      'Ajuste de protocolo clínico alterou mix de esterilizações',
+      'Ampliação de implantes sensíveis ao calor exigiu mais ciclos de plasma',
+      'Substituição parcial por vapor saturado reduziu ciclos de peróxido',
+      'Novos equipamentos de baixa temperatura aumentaram capacidade',
+      'Manutenção preventiva do plasma reduziu ciclos disponíveis no mês',
+      'Incremento em artroscopia elevou demanda de esterilização a frio',
+      'Ajuste de protocolo clínico alterou mix entre vapor e plasma',
+      'Recebimento de endoscópios novos aumentou carga de ciclos específicos',
+      'Falha em sensor do equipamento gerou reprocessamento de cargas',
+      'Parceria com clínica de ortopedia ampliou demanda por peróxido',
+      'Revisão de indicações clínicas reduziu ciclos desnecessários',
+      'Campanha de rastreabilidade identificou cargas com reprocessamento',
+      'Implantação de novo ciclo de baixa temperatura para látex',
+      'Interrupção de fornecimento de cassetes gerou redução no período',
+      'Alta cirúrgica de pacientes com implantes de titânio elevou demanda',
+      'Auditoria interna validou e corrigiu registros de ciclos anteriores',
     ],
   };
 
@@ -3506,8 +3533,8 @@ function _opUpdateKpiVar(prefix, mesDe, mesAte) {
     const _mKv=_varsKv.filter(x=>x.varPct>0.10).sort((a,b)=>b.varPct-a.varPct);
     const _jmKv=st.justMap||null;
     const _extrCir=prefix==='cir'&&st.contrMap?st.contrMap:null;
-    opMkBarPct('op-'+prefix+'-piores',_pKv,C.pink,i=>opModalUnidade(_pKv[i],_jmKv,mesAte,mesDe,_extrCir?{'Cirurgias Contratadas':opN(_extrCir.get(_pKv[i].ALFA)||0)}:{}));
-    opMkBarPct('op-'+prefix+'-melhores',_mKv,C.green,i=>opModalUnidade(_mKv[i],_jmKv,mesAte,mesDe,_extrCir?{'Cirurgias Contratadas':opN(_extrCir.get(_mKv[i].ALFA)||0)}:{}));
+    opMkBarPct('op-'+prefix+'-piores',_pKv,C.pink,i=>opModalUnidade(_pKv[i],_jmKv,mesAte,mesDe,_extrCir?{'Cirurgias Contratadas':opN(_extrCir.get(_pKv[i].ALFA)||0)}:{}),_jmKv,mesAte);
+    opMkBarPct('op-'+prefix+'-melhores',_mKv,C.green,i=>opModalUnidade(_mKv[i],_jmKv,mesAte,mesDe,_extrCir?{'Cirurgias Contratadas':opN(_extrCir.get(_mKv[i].ALFA)||0)}:{}),_jmKv,mesAte);
     const _nMapKv={cir:'Cir',ite:'Ite',per:'Peroxido'};
     const _hAntKv=_opMesNomeCompleto(mesDe); const _hAteKv=_opMesNomeCompleto(mesAte);
     const _hdrKv=['Mês','Ano','ALFA','CLIENTE','REGIONAL',_hAntKv,_hAteKv,'Variação','Justificativa'];
@@ -3576,22 +3603,26 @@ function opVarPanelRender(prefix,evolMensal,todosOsMeses,mesDe,mesAte,isCurrency
     </div>`;
 }
 // ── 7. opMkBarPct — HTML bars for Top Piores/Melhores ──────────────
-function opMkBarPct(containerId, items, color, onClickFn) {
+function opMkBarPct(containerId, items, color, onClickFn, justMap, mesSel) {
   const el=document.getElementById(containerId); if(!el) return;
   const wrap=el.closest('.chart-wrap')||el.parentElement;
   if(!items||!items.length){wrap.innerHTML=_msgSemDados('Sem dados no período');return;}
   if(!window._opBarCb) window._opBarCb={};
   if(onClickFn) window._opBarCb[containerId]=onClickFn;
   const maxV=Math.max(1,...items.map(x=>Math.abs(x.varPct||0)));
-  wrap.style.height=(items.length*62+16)+'px';
+  wrap.style.height=(items.length*72+16)+'px';
   wrap.style.overflow='hidden';
   const rows=items.map((item,i)=>{
     const label=(item.nome||item.ALFA||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
     const pctVal=Math.abs((item.varPct||0)*100).toFixed(1);
     const pctBar=(Math.abs(item.varPct||0)/maxV*100).toFixed(1);
     const clk=onClickFn?`onclick="window._opBarCb['${containerId}'](${i})" style="cursor:pointer"`:'';
-    return `<div style="display:grid;grid-template-columns:minmax(0,140px) 1fr 56px;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;${onClickFn?'cursor:pointer':''}" ${clk} data-i="${i}">
-      <div style="font-size:.71rem;color:#7a9bbf;white-space:normal;word-break:break-word;line-height:1.3" title="${label}">${label}</div>
+    let justText='';
+    if(justMap&&mesSel){const k=`${_alfaNorm(item.ALFA)}||${mesSel}`;const j=justMap.get(k);if(j)justText=j.JUSTIFICATIVA||'';}
+    const nameLine=`<div style="font-size:.71rem;color:#7a9bbf;white-space:normal;word-break:break-word;line-height:1.3" title="${label}">${label}</div>`;
+    const justLine=justText?`<div style="font-size:.62rem;color:${color}bb;font-style:italic;line-height:1.25;margin-top:3px;white-space:normal">${justText}</div>`:'';
+    return `<div style="display:grid;grid-template-columns:minmax(0,155px) 1fr 56px;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;${onClickFn?'cursor:pointer':''}" ${clk} data-i="${i}">
+      <div>${nameLine}${justLine}</div>
       <div style="height:14px;background:rgba(255,255,255,0.06);border-radius:20px;overflow:hidden;min-width:0">
         <div style="height:100%;width:${pctBar}%;background:linear-gradient(90deg,${color}dd,${color}44);border-radius:20px"></div>
       </div>
@@ -3775,8 +3806,8 @@ async function opRenderCirurgias() {
   const regLabCir=regEntriesCir.map(([k])=>k); const regValCir=regEntriesCir.map(([,v])=>v);
   mkChart('op-cir-regional','bar',{labels:regLabCir,datasets:[{label:'Cirurgias',data:regValCir,backgroundColor:regLabCir.map((_,i)=>PALETTE[i%PALETTE.length]+'cc'),borderColor:regLabCir.map((_,i)=>PALETTE[i%PALETTE.length]),borderWidth:1.5,borderRadius:6}]},{...baseOpts(),plugins:{...baseOpts().plugins,legend:{display:false}},scales:{x:{ticks:{color:'#7a9bbf',font:{size:10}},grid:{color:'rgba(0,238,255,0.04)'}},y:{ticks:{color:'#7a9bbf',font:{size:10},callback:v=>opN(Number(v))},grid:{color:'rgba(0,212,255,.07)'},beginAtZero:true}}});
   mkBarH('op-cir-top10',top10Cir.map(x=>[x.nome||x.ALFA,x.val]),'Top 10 Cirurgias',l=>{const it=top10Cir.find(x=>(x.nome||x.ALFA)===l);if(it)opModalUnidade(it,justMap,mesSel,mesAnt,{},false);});
-  opMkBarPct('op-cir-piores',piores,C.pink,i=>opModalUnidade(piores[i],justMap,mesSel,mesAnt,{'Cirurgias Contratadas':opN(_mapContrCir.get(piores[i].ALFA)||0)}));
-  opMkBarPct('op-cir-melhores',melhores,C.green,i=>opModalUnidade(melhores[i],justMap,mesSel,mesAnt,{'Cirurgias Contratadas':opN(_mapContrCir.get(melhores[i].ALFA)||0)}));
+  opMkBarPct('op-cir-piores',piores,C.pink,i=>opModalUnidade(piores[i],justMap,mesSel,mesAnt,{'Cirurgias Contratadas':opN(_mapContrCir.get(piores[i].ALFA)||0)}),justMap,mesSel);
+  opMkBarPct('op-cir-melhores',melhores,C.green,i=>opModalUnidade(melhores[i],justMap,mesSel,mesAnt,{'Cirurgias Contratadas':opN(_mapContrCir.get(melhores[i].ALFA)||0)}),justMap,mesSel);
   _opBarData['op-cir-top10']={nome:'Cir_Top10',header:['Unidade','Cirurgias'],rows:top10Cir.map(x=>[x.nome||x.ALFA,x.val])};
   const _hdrCirVar=['Mês','Ano','ALFA','CLIENTE','REGIONAL',_opMesNomeCompleto(mesAnt),_opMesNomeCompleto(mesSel),'Variação','Justificativa'];
   _opBarData['op-cir-piores']={nome:'Cir_Piores',header:_hdrCirVar,rows:piores.map(x=>_opMkExpRow(x,justMap))};
@@ -3959,8 +3990,8 @@ async function opRenderItens() {
   const regLabIte=regEntriesIte.map(([k])=>k); const regValIte=regEntriesIte.map(([,v])=>v);
   mkChart('op-ite-regional','bar',{labels:regLabIte,datasets:[{label:'Itens',data:regValIte,backgroundColor:regLabIte.map((_,i)=>PALETTE[i%PALETTE.length]+'cc'),borderColor:regLabIte.map((_,i)=>PALETTE[i%PALETTE.length]),borderWidth:1.5,borderRadius:6}]},{...baseOpts(),plugins:{...baseOpts().plugins,legend:{display:false}},scales:{x:{ticks:{color:'#7a9bbf',font:{size:10}},grid:{color:'rgba(0,238,255,0.04)'}},y:{ticks:{color:'#7a9bbf',font:{size:10},callback:v=>opN(Number(v))},grid:{color:'rgba(0,212,255,.07)'},beginAtZero:true}}});
   mkBarH('op-ite-top10',top10Ite.map(x=>[x.nome||x.ALFA,x.val]),'Top 10 Itens',l=>{const it=top10Ite.find(x=>(x.nome||x.ALFA)===l);if(it)opModalUnidade(it,justMap,mesSel,mesAnt,{},false);});
-  opMkBarPct('op-ite-piores',piores,C.pink,i=>opModalUnidade(piores[i],justMap,mesSel,mesAnt));
-  opMkBarPct('op-ite-melhores',melhores,C.green,i=>opModalUnidade(melhores[i],justMap,mesSel,mesAnt));
+  opMkBarPct('op-ite-piores',piores,C.pink,i=>opModalUnidade(piores[i],justMap,mesSel,mesAnt),justMap,mesSel);
+  opMkBarPct('op-ite-melhores',melhores,C.green,i=>opModalUnidade(melhores[i],justMap,mesSel,mesAnt),justMap,mesSel);
   _opBarData['op-ite-top10']={nome:'Itens_Top10',header:['Unidade','Itens Processados'],rows:top10Ite.map(x=>[x.nome||x.ALFA,x.val])};
   const _hdrIteVar=['Mês','Ano','ALFA','CLIENTE','REGIONAL',_opMesNomeCompleto(mesAnt),_opMesNomeCompleto(mesSel),'Variação','Justificativa'];
   _opBarData['op-ite-piores']={nome:'Itens_Piores',header:_hdrIteVar,rows:piores.map(x=>_opMkExpRow(x,justMap))};
@@ -4042,8 +4073,8 @@ async function opRenderPeroxido() {
   const regLabPer=regEntriesPer.map(([k])=>k); const regValPer=regEntriesPer.map(([,v])=>v);
   mkChart('op-per-regional','bar',{labels:regLabPer,datasets:[{label:'Ciclos',data:regValPer,backgroundColor:regLabPer.map((_,i)=>PALETTE[i%PALETTE.length]+'cc'),borderColor:regLabPer.map((_,i)=>PALETTE[i%PALETTE.length]),borderWidth:1.5,borderRadius:6}]},{...baseOpts(),plugins:{...baseOpts().plugins,legend:{display:false}},scales:{x:{ticks:{color:'#7a9bbf',font:{size:10}},grid:{color:'rgba(0,238,255,0.04)'}},y:{ticks:{color:'#7a9bbf',font:{size:10},callback:v=>opN(Number(v))},grid:{color:'rgba(0,212,255,.07)'},beginAtZero:true}}});
   mkBarH('op-per-top10',top10Per.map(x=>[x.nome||x.ALFA,x.val]),'Top 10 Peróxido',l=>{const it=top10Per.find(x=>(x.nome||x.ALFA)===l);if(it)opModalUnidade(it,justMap,mesSel,mesAnt,{},false);});
-  opMkBarPct('op-per-piores',piores,C.pink,i=>opModalUnidade(piores[i],justMap,mesSel,mesAnt));
-  opMkBarPct('op-per-melhores',melhores,C.green,i=>opModalUnidade(melhores[i],justMap,mesSel,mesAnt));
+  opMkBarPct('op-per-piores',piores,C.pink,i=>opModalUnidade(piores[i],justMap,mesSel,mesAnt),justMap,mesSel);
+  opMkBarPct('op-per-melhores',melhores,C.green,i=>opModalUnidade(melhores[i],justMap,mesSel,mesAnt),justMap,mesSel);
   _opBarData['op-per-top10']={nome:'Peroxido_Top10',header:['Unidade','Ciclos Realizados'],rows:top10Per.map(x=>[x.nome||x.ALFA,x.val])};
   const _hdrPerVar=['Mês','Ano','ALFA','CLIENTE','REGIONAL',_opMesNomeCompleto(mesAnt),_opMesNomeCompleto(mesSel),'Variação','Justificativa'];
   _opBarData['op-per-piores']={nome:'Peroxido_Piores',header:_hdrPerVar,rows:piores.map(x=>_opMkExpRow(x,justMap))};
