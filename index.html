@@ -86,10 +86,10 @@
       MONTHS.forEach(function (mo_yr) {
         var mo = mo_yr[0], yr = mo_yr[1];
         var vCir = r(); var vIte = r(); var vPer = r();
-        var cir  = Math.round(bCir  * (0.84 + vCir * 0.32));
+        var cir  = Math.round(bCir  * (0.78 + vCir * 0.44));
         var con  = Math.round(bContr * (0.95 + r()  * 0.10));
-        var ite  = Math.round(bIte  * (0.84 + vIte * 0.32));
-        var per  = Math.round(bPer  * (0.84 + vPer * 0.32));
+        var ite  = Math.round(bIte  * (0.78 + vIte * 0.44));
+        var per  = Math.round(bPer  * (0.78 + vPer * 0.44));
         var conP = Math.round(bConP * (0.95 + r()  * 0.10));
         var excC = Math.max(0, cir - con);
         var excP = Math.max(0, per - conP);
