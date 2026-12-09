@@ -4467,7 +4467,7 @@ async function opEnsureFiltros() {
 
 // ── Init ─────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  initCharts();
+  try { initCharts(); } catch(e) { console.warn('[demo] initCharts ignorado:', e.message); }
   carregarStatus();
   // Operações é a aba inicial — inicia imediatamente
   _opInited = true;
@@ -4482,8 +4482,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 setInterval(carregarStatus, 5 * 60 * 1000);
-// Keepalive — mantém servidor acordado durante apresentações
-setInterval(() => fetch('/health').catch(() => {}), 10 * 60 * 1000);
 </script>
 </body>
 </html>
