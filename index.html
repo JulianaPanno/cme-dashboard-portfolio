@@ -77,7 +77,7 @@
     HOSP.forEach(function (h) {
       var r = mkRng(hashStr(h.ALFA));
       var bCir  = Math.floor(120 + r() * 580);
-      var bContr = Math.floor(bCir  * (0.92 + r() * 0.16));
+      var bContr = Math.floor(bCir  * (1.08 + r() * 0.18));
       var bIte  = Math.floor(3000 + r() * 24000);
       var bPer  = Math.floor(60  + r() * 280);
       var bConP = Math.floor(bPer  * (0.9  + r() * 0.2));
