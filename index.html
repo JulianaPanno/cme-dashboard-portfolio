@@ -166,12 +166,10 @@
   function genJust(tipo) {
     var out = [];
     var txts = TEXTS[tipo] || TEXTS.cirurgias;
-    var recMo = MONTHS.slice(-8);
     HOSP.forEach(function (h) {
       var r = mkRng(hashStr(h.ALFA + tipo));
-      recMo.forEach(function (mo_yr) {
+      MONTHS.forEach(function (mo_yr) {
         var mo = mo_yr[0], yr = mo_yr[1];
-        if (r() > 0.32) return;
         var aum = r() > 0.5;
         var base = tipo === 'itens' ? (5000 + r() * 18000) : (100 + r() * 500);
         var pct  = aum ? (0.11 + r() * 0.38) : -(0.11 + r() * 0.28);
