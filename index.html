@@ -83,14 +83,20 @@
       var bConP = Math.floor(bPer  * (0.9  + r() * 0.2));
       var vuCir = +(120  + r() * 380).toFixed(2);
       var vuPer = +(30   + r() * 120).toFixed(2);
+      /* Random walk: cada mês parte do valor anterior com drift pequeno,
+         revertendo suavemente à média — evita saltos absurdos mês a mês */
+      var wCir = bCir, wIte = bIte, wPer = bPer;
       MONTHS.forEach(function (mo_yr) {
         var mo = mo_yr[0], yr = mo_yr[1];
-        var vCir = r(); var vIte = r(); var vPer = r();
-        var cir  = Math.round(bCir  * (0.84 + vCir * 0.32));
-        var con  = Math.round(bContr * (0.95 + r()  * 0.10));
-        var ite  = Math.round(bIte  * (0.84 + vIte * 0.32));
-        var per  = Math.round(bPer  * (0.84 + vPer * 0.32));
-        var conP = Math.round(bConP * (0.95 + r()  * 0.10));
+        /* Drift mensal ±12% com retorno à média (peso 15%) */
+        wCir = wCir * (1 + (r() - 0.5) * 0.24) * 0.85 + bCir * 0.15;
+        wIte = wIte * (1 + (r() - 0.5) * 0.24) * 0.85 + bIte * 0.15;
+        wPer = wPer * (1 + (r() - 0.5) * 0.24) * 0.85 + bPer * 0.15;
+        var cir  = Math.max(10, Math.round(wCir));
+        var con  = Math.round(bContr * (0.95 + r() * 0.10));
+        var ite  = Math.max(100, Math.round(wIte));
+        var per  = Math.max(5,  Math.round(wPer));
+        var conP = Math.round(bConP * (0.95 + r() * 0.10));
         var excC = Math.max(0, cir - con);
         var excP = Math.max(0, per - conP);
         out.push({
@@ -3615,12 +3621,8 @@ function opMkBarPct(containerId, items, color, onClickFn, justMap, mesSel) {
     const pctVal=Math.abs((item.varPct||0)*100).toFixed(1);
     const pctBar=(Math.abs(item.varPct||0)/maxV*100).toFixed(1);
     const clk=onClickFn?`onclick="window._opBarCb['${containerId}'](${i})" style="cursor:pointer"`:'';
-    let justText='';
-    if(justMap&&mesSel){const k=`${_alfaNorm(item.ALFA)}||${mesSel}`;const j=justMap.get(k);if(j)justText=j.JUSTIFICATIVA||'';}
-    const nameLine=`<div style="font-size:.71rem;color:#7a9bbf;white-space:normal;word-break:break-word;line-height:1.3" title="${label}">${label}</div>`;
-    const justLine=justText?`<div style="font-size:.62rem;color:${color}bb;font-style:italic;line-height:1.25;margin-top:3px;white-space:normal">${justText}</div>`:'';
-    return `<div style="display:grid;grid-template-columns:minmax(0,155px) 1fr 56px;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;${onClickFn?'cursor:pointer':''}" ${clk} data-i="${i}">
-      <div>${nameLine}${justLine}</div>
+    return `<div style="display:grid;grid-template-columns:minmax(0,140px) 1fr 56px;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;${onClickFn?'cursor:pointer':''}" ${clk} data-i="${i}">
+      <div style="font-size:.71rem;color:#7a9bbf;white-space:normal;word-break:break-word;line-height:1.3" title="${label}">${label}</div>
       <div style="height:14px;background:rgba(255,255,255,0.06);border-radius:20px;overflow:hidden;min-width:0">
         <div style="height:100%;width:${pctBar}%;background:linear-gradient(90deg,${color}dd,${color}44);border-radius:20px"></div>
       </div>
