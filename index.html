@@ -83,18 +83,14 @@
       var bConP = Math.floor(bPer  * (0.9  + r() * 0.2));
       var vuCir = +(120  + r() * 380).toFixed(2);
       var vuPer = +(30   + r() * 120).toFixed(2);
-      /* Tendência leve por hospital (+/-0.5% ao mês) para criar correlação
-         entre meses sem eliminar a variância necessária para Piores/Melhores */
-      var trend = (r() - 0.5) * 0.01;
-      MONTHS.forEach(function (mo_yr, idx) {
+      MONTHS.forEach(function (mo_yr) {
         var mo = mo_yr[0], yr = mo_yr[1];
         var vCir = r(); var vIte = r(); var vPer = r();
-        var tFactor = 1 + trend * idx;
-        var cir  = Math.max(10, Math.round(bCir  * (0.84 + vCir * 0.32) * tFactor));
-        var con  = Math.round(bContr * (0.95 + r() * 0.10));
-        var ite  = Math.max(100, Math.round(bIte  * (0.84 + vIte * 0.32) * tFactor));
-        var per  = Math.max(5,  Math.round(bPer  * (0.84 + vPer * 0.32) * tFactor));
-        var conP = Math.round(bConP * (0.95 + r() * 0.10));
+        var cir  = Math.round(bCir  * (0.84 + vCir * 0.32));
+        var con  = Math.round(bContr * (0.95 + r()  * 0.10));
+        var ite  = Math.round(bIte  * (0.84 + vIte * 0.32));
+        var per  = Math.round(bPer  * (0.84 + vPer * 0.32));
+        var conP = Math.round(bConP * (0.95 + r()  * 0.10));
         var excC = Math.max(0, cir - con);
         var excP = Math.max(0, per - conP);
         out.push({
